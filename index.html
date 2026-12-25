@@ -44,6 +44,10 @@
 #peekDubs .media{aspect-ratio:4/5}
 @media(max-width:860px){#peekDubs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.reels{grid-template-columns:minmax(0,1fr)}}
+html.tocando *,html.tocando *::before,html.tocando *::after{animation-play-state:paused!important}
+html.tocando body *{transition:none!important}
+html.tocando #petals{display:none}
+html.tocando .reveal{opacity:1;scale:1}
 </style>
 <title>Velumi</title>
 <link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png">
@@ -511,7 +515,7 @@ dubs.forEach((d,i)=>{
   const player=el(d.type==="video"?"video":"audio",{controls:"",preload:"metadata",playsinline:""});
   const err=txt("p",()=>t("mediaErr"),{class:"err",role:"alert"}); err.hidden=true;
   player.addEventListener("error",()=>err.hidden=false);
-  player.src=d.media+"#t=0.5";
+  player.src=d.media+"#t=0.001";
   bind(()=>player.setAttribute("aria-label",tx(d.title)));
   const meta=el("div",{class:"meta"},txt("span",()=>tx(CONFIG.dubCategories[d.category])),...(d.character?[txt("span",()=>tx(d.character))]:[]));
   if(d.date)meta.append(txt("span",()=>new Date(d.date+"T12:00").toLocaleDateString(lang==="pt"?"pt-BR":"en-US",{month:"short",year:"numeric"})));
@@ -530,6 +534,9 @@ dubs.forEach((d,i)=>{
   card.append(el("div",{},cover),body);
   $("#reels").append(card);
 });
+/* enquanto uma dublagem toca, pausa as animações de enfeite para aliviar o aparelho */
+const leve=()=>document.documentElement.classList.toggle("tocando",$$("audio,video").some(p=>!p.paused&&!p.ended));
+["play","pause","ended","emptied"].forEach(ev=>document.addEventListener(ev,leve,true));
 /* só um player toca por vez */
 let playing=0;
 document.addEventListener("play",e=>{$$("audio,video").forEach(p=>p!==e.target&&p.pause());playing=1},true);
@@ -671,7 +678,7 @@ function wave(ms){
       cx.fillRect(x,(h-k)/2,3,k);
     }
   }
-  if(!calm)requestAnimationFrame(wave);
+  if(!calm)setTimeout(()=>requestAnimationFrame(wave),playing?250:0);
 }
 /* ---------- Animações ---------- */
 const flor=()=>{const n="http://www.w3.org/2000/svg",v=document.createElementNS(n,"svg"),u=document.createElementNS(n,"use");v.setAttribute("class","flor");u.setAttribute("href","#flor");v.append(u);return v};
