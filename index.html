@@ -85,7 +85,6 @@ nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .swatch{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #8aa58f;margin:auto}
 #burger{display:none;background:none;border:2px solid var(--ink);border-radius:50%;width:38px;height:38px}
-#progress{position:absolute;left:40px;right:40px;bottom:0;height:4px;border-radius:4px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);transition:none!important}
 main{min-height:65vh}
 .view{animation:in .6s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes in{from{opacity:0;transform:translateY(34px) scale(.98)}}
@@ -248,7 +247,7 @@ html.theming *{transition:none!important}
   header .bar{flex-wrap:wrap;border-radius:0;padding:12px 20px;row-gap:10px}
   header .bar::before{border-radius:28px;inset:0 8px}
   .tools{order:3;width:100%;justify-content:space-between}
-  #progress{display:none}
+
   .about,.three{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:440px){.wall{columns:1}}
@@ -292,7 +291,6 @@ dialog #lbImg{box-sizing:border-box;border:16px ridge #c9982f;border-radius:4px;
     </div>
     <button type="button" id="burger" aria-expanded="false" aria-controls="nav" data-ta="menu">☰</button>
   </div>
-  <div id="progress" aria-hidden="true"></div>
 </header>
 
 <main id="main" class="wrap" tabindex="-1">
@@ -631,7 +629,7 @@ function go(scroll){
   $$("audio,video").forEach(p=>{if(route!=="dublagens")p.pause()});
   menu(false); title(); if($("#lb").open)$("#lb").close();
   if(scroll)window.scrollTo({top:0,behavior:"instant"});
-  window.revealView&&window.revealView(); progress();
+  window.revealView&&window.revealView();
 }
 addEventListener("hashchange",()=>go(true));
 $$('a[href^="#"]:not(#skip)').forEach(a=>a.addEventListener("click",()=>{menu(false);if(a.getAttribute("href")==="#"+route)window.scrollTo({top:0})}));
@@ -710,8 +708,6 @@ if(!calm){
     });
   }
 }
-const progress=()=>{const m=document.documentElement.scrollHeight-innerHeight;$("#progress").style.transform=`scaleX(${m>0?scrollY/m:0})`};
-addEventListener("scroll",progress,{passive:true}); addEventListener("resize",progress);
 
 setSkin(store.get("velumi-skin")||"verde");
 setLang(lang==="en"?"en":"pt");
